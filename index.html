@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Математический боулинг — 2 класс</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #1e1029;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Sans', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1500px;
+            width: 100%;
+            background: #2e1a42;
+            border-radius: 60px;
+            border: 5px solid #cfaaff;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding: 25px 35px 35px 35px;
+        }
+
+        .page {
+            transition: opacity 0.3s ease;
+        }
+        .page.hidden {
+            display: none;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 3.2rem;
+            font-weight: bold;
+            color: #ffd966;
+            text-shadow: 3px 3px 0 #6b2e9e;
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+        }
+
+        .motivation-line {
+            text-align: center;
+            font-size: 1.6rem;
+            background: #d9c8ff;
+            display: inline-block;
+            width: 100%;
+            padding: 10px 18px;
+            border-radius: 60px;
+            color: #2e1a42;
+            font-weight: bold;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 0 2px #f9f2ff, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .top-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #211435;
+            padding: 14px 30px;
+            border-radius: 70px;
+            color: #ffeaac;
+            font-weight: bold;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .bowling-alley {
+            background: #3b235a;
+            border-radius: 60px;
+            padding: 18px;
+            margin-bottom: 25px;
+            border: none;
+            box-shadow: 0 8px 12px black;
+        }
+
+        .alley-svg-container {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+
+        svg.bowling-svg {
+            width: 100%;
+            height: auto;
+            max-width: 1200px;
+            background: #d9b48b;
+            border-radius: 40px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .pin {
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s;
+        }
+        .pin:hover {
+            transform: translateY(-8px) scale(1.02);
+            filter: drop-shadow(0 12px 10px rgba(0,0,0,0.35));
+        }
+        .pin-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
+        .task-area {
+            background: #fbf5e8;
+            border-radius: 60px;
+            padding: 25px 30px 30px 30px;
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 8px 0 #8866aa;
+            border: 1px solid #ffefcf;
+        }
+
+        .ball-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .ball-wrapper {
+            display: inline-block;
+            cursor: grab;
+            transition: all 0.05s linear;
+            text-align: center;
+        }
+        .ball-wrapper:active {
+            cursor: grabbing;
+        }
+        .ball-svg {
+            filter: drop-shadow(3px 8px 12px rgba(0,0,0,0.4));
+        }
+
+        .task-text-block {
+            width: 100%;
+        }
+
+        .task-question {
+            font-size: 1.8rem;
+            line-height: 1.5;
+            font-weight: bold;
+            background: #fff2df;
+            padding: 20px 25px;
+            border-radius: 60px;
+            color: #2d1b3c;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 4px #f0cbb0, 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .task-question p {
+            margin: 8px 0;
+        }
+
+        .answer-input-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input-area label {
+            font-weight: bold;
+            font-size: 1.5rem;
+            background: #cfaaff;
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+
+        .answer-input {
+            flex: 2;
+            min-width: 200px;
+            font-size: 1.9rem;
+            padding: 12px 22px;
+            font-family: 'Comic Neue', monospace;
+            border-radius: 70px;
+            border: 3px solid #b17fdb;
+            background: white;
+            font-weight: bold;
+            text-align: center;
+            color: #2e1a42;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        .answer-input::-webkit-inner-spin-button,
+        .answer-input::-webkit-outer-spin-button {
+            display: none;
+            appearance: none;
+            margin: 0;
+        }
+
+        .check-btn {
+            background: #ffaa33;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: inherit;
+            padding: 10px 36px;
+            border: none;
+            border-radius: 70px;
+            cursor: pointer;
+            color: #2a1a3a;
+            box-shadow: 0 5px 0 #a25f00;
+            transition: 0.05s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .check-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #a25f00;
+        }
+        .check-btn span {
+            font-size: 2rem;
+        }
+
+        .feedback-msg {
+            margin-top: 18px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #edd6ff;
+            display: inline-block;
+            padding: 10px 32px;
+            border-radius: 50px;
+        }
+
+        .result-page {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .result-title {
+            font-size: 3rem;
+            color: #ffdf8c;
+            margin: 15px 0 25px 0;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #4a2c6e;
+        }
+        .result-score {
+            font-size: 2.4rem;
+            background: #4a2c6e;
+            display: inline-block;
+            padding: 16px 40px;
+            border-radius: 80px;
+            margin: 15px auto;
+            color: #ffea9e;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .result-message {
+            font-size: 2rem;
+            background: #32204e;
+            display: inline-block;
+            padding: 25px 45px;
+            border-radius: 70px;
+            margin: 30px auto;
+            color: #fae672;
+            max-width: 90%;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .big-emoji-svg {
+            margin: 15px auto 25px;
+            width: 420px;
+            height: 420px;
+            filter: drop-shadow(0px 8px 18px rgba(0,0,0,0.3));
+            background: transparent;
+        }
+        .play-again-btn {
+            background: #ffaa33;
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: inherit;
+            padding: 14px 45px;
+            border: none;
+            border-radius: 80px;
+            cursor: pointer;
+            color: #2a1a3a;
+            box-shadow: 0 6px 0 #a25f00;
+            transition: 0.05s linear;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .play-again-btn span {
+            font-size: 2.2rem;
+        }
+        .play-again-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #a25f00;
+        }
+
+        .balloon-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .floating-ball {
+            position: absolute;
+            bottom: -50px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(0,0,0,0.2));
+            animation: floatUp linear infinite;
+            pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(400deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .game-container { padding: 15px; }
+            .task-question { font-size: 1.3rem; }
+            .answer-input { font-size: 1.4rem; }
+            .main-title { font-size: 2.2rem; }
+            .top-score { font-size: 1.1rem; }
+            .motivation-line { font-size: 1.2rem; }
+            .big-emoji-svg { width: 260px; height: 260px; }
+            .play-again-btn { font-size: 1.3rem; padding: 10px 28px; }
+            .check-btn { font-size: 1.2rem; padding: 8px 25px; }
+        }
+        button { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+    <div id="gamePage" class="page">
+        <div class="main-title">🎳 Математический боулинг 🎳</div>
+        <div class="motivation-line">Задача — не беда, если будешь над ней думать всегда!</div>
+
+        <div class="top-score">
+            <span>🏆 Сбито кеглей: <span id="scoreCount">0</span> / 6</span>
+            <span>📚 Осталось задач: <span id="tasksLeft">6</span></span>
+        </div>
+
+        <div class="bowling-alley">
+            <div class="alley-svg-container">
+                <svg class="bowling-svg" viewBox="0 0 1200 340" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="60" width="1200" height="260" fill="#d9b48b" rx="20" />
+                    <rect x="0" y="50" width="1200" height="15" fill="#c29465" />
+                    <line x1="0" y1="190" x2="1200" y2="190" stroke="#b87c4a" stroke-width="4" stroke-dasharray="12 8"/>
+                    <rect x="200" y="12" width="800" height="38" fill="#f9efdc" rx="30" opacity="0.95" />
+                    <text x="600" y="39" font-family="'Comic Sans MS', cursive" font-size="25" font-weight="bold" fill="#381c5c" text-anchor="middle">Реши задачу и сбей кеглю с верным ответом!</text>
+                    <g id="pinsGroup" transform="translate(20, 85)"></g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="task-area">
+            <div class="ball-container">
+                <div class="ball-wrapper" id="draggableBall">
+                    <svg width="140" height="140" viewBox="0 0 100 100" class="ball-svg">
+                        <defs>
+                            <radialGradient id="ballGrad" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#ff5a5f"/>
+                                <stop offset="55%" stop-color="#d41b22"/>
+                                <stop offset="100%" stop-color="#8b0000"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="46" fill="url(#ballGrad)" stroke="#6b0000" stroke-width="2.5" />
+                        <circle cx="36" cy="40" r="9" fill="#3a0a0a" opacity="0.92" />
+                        <circle cx="60" cy="55" r="8" fill="#3a0a0a" opacity="0.92" />
+                        <circle cx="44" cy="65" r="7" fill="#3a0a0a" opacity="0.88" />
+                    </svg>
+                </div>
+            </div>
+            <div class="task-text-block">
+                <div class="task-question" id="taskText"></div>
+                <div class="answer-input-area">
+                    <label>✏️ Ответ:</label>
+                    <input type="number" id="answerInput" class="answer-input" placeholder="напиши число" inputmode="numeric">
+                    <button id="checkAnswerBtn" class="check-btn"><span>🎳</span> Сбить!</button>
+                </div>
+                <div id="feedbackMsg" class="feedback-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage" class="page hidden">
+        <div class="result-title">🏆 Итог игры в боулинг 🏆</div>
+        <div class="result-score" id="finalScoreDisplay">Счёт: 0 / 6</div>
+        <div id="resultMotivation" class="result-message"></div>
+        <div id="bigBowlingSvg" class="big-emoji-svg"></div>
+        <button id="playAgainBtn" class="play-again-btn"><span>🎳</span> Играть снова <span>🎳</span></button>
+    </div>
+</div>
+
+<div id="balloonContainer" class="balloon-area"></div>
+
+<script>
+    const tasksData = [
+        { text: "🍅 На одной грядке посадили 3 ряда помидоров, по 9 штук в каждом, на другой – 36 помидоров. Сколько помидоров посадили на двух грядках?", answer: 63 },
+        { text: "👗 В куске 40 м ткани. Сколько метров ткани осталось в куске, если сшили 8 платьев и на каждое платье ушло по 3 метра ткани?", answer: 16 },
+        { text: "📦 После того, как продавец продал девяти покупателям по 2 кг сахара, в коробке осталось 32 кг. Сколько килограммов сахара было в коробке сначала?", answer: 50 },
+        { text: "👛 В первом кошельке 10 монет, во втором – в 4 раза больше, чем в первом, а в третьем – в 5 раз меньше, чем во втором кошельке. Сколько монет в трёх кошельках?", answer: 58 },
+        { text: "👨‍👩‍👧‍👦 Внуку 8 лет. Дедушка старше внука в 10 раз, а мама младше дедушки на 24 года. Сколько лет маме?", answer: 56 },
+        { text: "📦 Масса шести коробок печенья 30 кг. Коробка с пряниками на 4 кг тяжелее коробки с печеньем. Какова масса трёх коробок с пряниками? 🍩🧇", answer: 27 }
+    ];
+
+    let pinsData = [
+        { number: 63, type: 'correct', active: true, taskIndex: 0 },
+        { number: 16, type: 'correct', active: true, taskIndex: 1 },
+        { number: 50, type: 'correct', active: true, taskIndex: 2 },
+        { number: 58, type: 'correct', active: true, taskIndex: 3 },
+        { number: 56, type: 'correct', active: true, taskIndex: 4 },
+        { number: 27, type: 'correct', active: true, taskIndex: 5 },
+        { number: 17, type: 'distractor', active: true, taskIndex: -1 },
+        { number: 26, type: 'distractor', active: true, taskIndex: -1 },
+        { number: 61, type: 'distractor', active: true, taskIndex: -1 }
+    ];
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    pinsData = shuffleArray(pinsData);
+
+    let currentTaskIndex = 0;
+    let knockedIndices = new Array(6).fill(false);
+    let score = 0;
+    let gameActive = true;
+    let animationInterval = null;
+
+    const gamePage = document.getElementById('gamePage');
+    const resultPage = document.getElementById('resultPage');
+    const taskTextDiv = document.getElementById('taskText');
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkAnswerBtn');
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    const scoreSpan = document.getElementById('scoreCount');
+    const tasksLeftSpan = document.getElementById('tasksLeft');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const pinsGroup = document.getElementById('pinsGroup');
+
+    // ========== КЕГЛЯ С ПОЛНОСТЬЮ ПЛОСКИМ ОСНОВАНИЕМ (ОСТРИЁ ОТРЕЗАНО) ==========
+    function createRealisticPin(pinNumber, isHidden) {
+        const svgNs = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNs, "svg");
+        svg.setAttribute("width", "115");
+        svg.setAttribute("height", "155");
+        svg.setAttribute("viewBox", "0 0 150 185");
+        svg.classList.add("pin");
+        if (isHidden) svg.classList.add("pin-hidden");
+
+        // НИЖНЯЯ ЧАСТЬ — ПОЛНОСТЬЮ ПЛОСКАЯ горизонтальная линия от x=25 до x=125
+        // Никаких скруглений, никаких заострений. Кегля стоит ровно на широкой подошве.
+        const path = document.createElementNS(svgNs, "path");
+        path.setAttribute("d", "M 75,16 C 95,16 102,24 102,40 C 102,58 110,74 116,90 C 122,106 124,124 118,140 C 112,156 98,172 82,178 L 125,178 L 25,178 L 68,178 C 52,172 38,156 32,140 C 26,124 28,106 34,90 C 40,74 48,58 48,40 C 48,24 55,16 75,16 Z");
+        path.setAttribute("fill", "#FFF9F0");
+        path.setAttribute("stroke", "#4a2c6e");
+        path.setAttribute("stroke-width", "3");
+        
+        // Лёгкий блик
+        const subtleLight = document.createElementNS(svgNs, "ellipse");
+        subtleLight.setAttribute("cx", "62");
+        subtleLight.setAttribute("cy", "92");
+        subtleLight.setAttribute("rx", "9");
+        subtleLight.setAttribute("ry", "32");
+        subtleLight.setAttribute("fill", "white");
+        subtleLight.setAttribute("opacity", "0.45");
+        
+        // Крупный номер
+        const text = document.createElementNS(svgNs, "text");
+        text.setAttribute("x", "75");
+        text.setAttribute("y", "110");
+        text.setAttribute("font-family", "Arial, sans-serif");
+        text.setAttribute("font-size", "52");
+        text.setAttribute("font-weight", "bold");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("fill", "#2d1b44");
+        text.textContent = pinNumber;
+        
+        svg.appendChild(path);
+        svg.appendChild(subtleLight);
+        svg.appendChild(text);
+        return svg;
+    }
+
+    function renderPins() {
+        pinsGroup.innerHTML = '';
+        const spacing = 130;
+        for (let i = 0; i < pinsData.length; i++) {
+            const pin = pinsData[i];
+            const pinSvg = createRealisticPin(pin.number, !pin.active);
+            pinSvg.setAttribute("x", i * spacing);
+            pinSvg.setAttribute("y", "0");
+            pinSvg.addEventListener('click', (function(p) {
+                return function() { onPinClick(p); };
+            })(pin));
+            pinsGroup.appendChild(pinSvg);
+        }
+    }
+
+    function updateTaskDisplay() {
+        if (currentTaskIndex >= tasksData.length) {
+            finishGame();
+            return;
+        }
+        const task = tasksData[currentTaskIndex];
+        let cleanText = task.text;
+        if (!cleanText.includes('<br>')) {
+            let qPos = cleanText.indexOf('?');
+            if (qPos !== -1 && qPos < cleanText.length - 1) {
+                let first = cleanText.substring(0, qPos+1);
+                let second = cleanText.substring(qPos+1);
+                cleanText = first + (second ? '<br>' + second : '');
+            }
+        }
+        taskTextDiv.innerHTML = `<p>${cleanText}</p>`;
+        answerInput.value = '';
+        feedbackDiv.innerHTML = '';
+    }
+
+    function checkAnswerAndKnock() {
+        if (!gameActive) return;
+        const userAnswer = parseInt(answerInput.value.trim());
+        if (isNaN(userAnswer)) {
+            feedbackDiv.innerHTML = '💡 Введи число!';
+            return;
+        }
+        const currentTask = tasksData[currentTaskIndex];
+        const isCorrect = (userAnswer === currentTask.answer);
+        
+        if (isCorrect) {
+            const targetPin = pinsData.find(p => p.type === 'correct' && p.number === currentTask.answer && p.active === true);
+            if (targetPin && !knockedIndices[currentTaskIndex]) {
+                targetPin.active = false;
+                knockedIndices[currentTaskIndex] = true;
+                score++;
+                scoreSpan.innerText = score;
+                let left = tasksData.length - (currentTaskIndex+1);
+                tasksLeftSpan.innerText = left > 0 ? left : 0;
+                feedbackDiv.innerHTML = '🎯 Меткое попадание! Задача решена правильно!';
+                renderPins();
+                currentTaskIndex++;
+                if (currentTaskIndex < tasksData.length) updateTaskDisplay();
+                else finishGame();
+            } else {
+                if (!knockedIndices[currentTaskIndex]) {
+                    knockedIndices[currentTaskIndex] = true;
+                    score++;
+                    scoreSpan.innerText = score;
+                    tasksLeftSpan.innerText = tasksData.length-(currentTaskIndex+1);
+                    renderPins();
+                    currentTaskIndex++;
+                    if(currentTaskIndex<tasksData.length) updateTaskDisplay();
+                    else finishGame();
+                } else {
+                    currentTaskIndex++;
+                    if(currentTaskIndex<tasksData.length) updateTaskDisplay();
+                    else finishGame();
+                }
+            }
+        } else {
+            feedbackDiv.innerHTML = '💥 Неверный ответ! Подумай над решением задачи еще раз!';
+        }
+    }
+
+    function onPinClick(pin) {
+        if (!gameActive) return;
+        if (!pin.active) return;
+        const currentAnswer = tasksData[currentTaskIndex].answer;
+        if (pin.type === 'correct' && pin.number === currentAnswer) {
+            if (!knockedIndices[currentTaskIndex]) {
+                pin.active = false;
+                knockedIndices[currentTaskIndex] = true;
+                score++;
+                scoreSpan.innerText = score;
+                tasksLeftSpan.innerText = tasksData.length - (currentTaskIndex+1);
+                feedbackDiv.innerHTML = '🎯 Меткое попадание! Задача решена правильно!';
+                renderPins();
+                currentTaskIndex++;
+                if (currentTaskIndex < tasksData.length) updateTaskDisplay();
+                else finishGame();
+            } else {
+                feedbackDiv.innerHTML = '🔥 Эта кегля уже сбита! Переходим дальше.';
+                currentTaskIndex++;
+                if (currentTaskIndex < tasksData.length) updateTaskDisplay();
+                else finishGame();
+            }
+        } else {
+            feedbackDiv.innerHTML = '💥 Неверный ответ! Подумай над решением задачи еще раз! (это не та кегля)';
+        }
+    }
+
+    function finishGame() {
+        gameActive = false;
+        gamePage.classList.add('hidden');
+        resultPage.classList.remove('hidden');
+        
+        const finalSpan = document.getElementById('finalScoreDisplay');
+        finalSpan.innerHTML = `Счёт: ${score} / 6`;
+        
+        const resultMsgDiv = document.getElementById('resultMotivation');
+        const bigSvgDiv = document.getElementById('bigBowlingSvg');
+        
+        if (score === 6) {
+            resultMsgDiv.innerHTML = 'Все задачи верны — это повод<br>для большой радости и гордости!';
+        } else {
+            resultMsgDiv.innerHTML = 'Помни: даже самые умные люди иногда ошибаются.<br>Важно не бояться пробовать снова!';
+        }
+        
+        bigSvgDiv.innerHTML = `
+            <svg width="440" height="440" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <text x="60" y="88" font-size="115" text-anchor="middle" fill="#FFD966" stroke="#CC8B2C" stroke-width="2">🎳</text>
+            </svg>
+        `;
+        startFloatingBalls();
+    }
+
+    function startFloatingBalls() {
+        const container = document.getElementById('balloonContainer');
+        if (animationInterval) clearInterval(animationInterval);
+        container.innerHTML = '';
+        function createBall() {
+            const ball = document.createElement('div');
+            ball.classList.add('floating-ball');
+            const colors = ['#FF5E7C', '#6BFF7A', '#FFD966', '#AF7EFF', '#5EC8FF', '#FF9F4A', '#CB6EFF', '#FF8CAB', '#FFB347'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            ball.style.backgroundColor = randomColor;
+            const size = Math.floor(Math.random() * 34 + 26);
+            ball.style.width = size + 'px';
+            ball.style.height = size + 'px';
+            ball.style.left = Math.random() * 100 + '%';
+            ball.style.animationDuration = Math.random() * 5 + 5 + 's';
+            ball.style.animationDelay = Math.random() * 2 + 's';
+            ball.style.opacity = 0.85;
+            container.appendChild(ball);
+            setTimeout(() => { if(ball && ball.remove) ball.remove(); }, 8000);
+        }
+        animationInterval = setInterval(() => {
+            if (resultPage.classList.contains('hidden') === false) createBall();
+        }, 400);
+        for(let i=0;i<28;i++) setTimeout(()=>createBall(), i*130);
+    }
+
+    function resetGame() {
+        if (animationInterval) {
+            clearInterval(animationInterval);
+            animationInterval = null;
+        }
+        document.getElementById('balloonContainer').innerHTML = '';
+        
+        pinsData = [
+            { number: 63, type: 'correct', active: true, taskIndex: 0 },
+            { number: 16, type: 'correct', active: true, taskIndex: 1 },
+            { number: 50, type: 'correct', active: true, taskIndex: 2 },
+            { number: 58, type: 'correct', active: true, taskIndex: 3 },
+            { number: 56, type: 'correct', active: true, taskIndex: 4 },
+            { number: 27, type: 'correct', active: true, taskIndex: 5 },
+            { number: 17, type: 'distractor', active: true, taskIndex: -1 },
+            { number: 26, type: 'distractor', active: true, taskIndex: -1 },
+            { number: 61, type: 'distractor', active: true, taskIndex: -1 }
+        ];
+        pinsData = shuffleArray(pinsData);
+        currentTaskIndex = 0;
+        knockedIndices = new Array(6).fill(false);
+        score = 0;
+        gameActive = true;
+        scoreSpan.innerText = '0';
+        tasksLeftSpan.innerText = '6';
+        
+        gamePage.classList.remove('hidden');
+        resultPage.classList.add('hidden');
+        renderPins();
+        updateTaskDisplay();
+        feedbackDiv.innerHTML = '';
+    }
+
+    // Перетаскивание шара
+    const ballWrapper = document.getElementById('draggableBall');
+    let isDragging = false, startX, startY, translateX = 0, translateY = 0;
+    ballWrapper.addEventListener('mousedown', (e) => {
+        if(!gameActive) return;
+        isDragging = true;
+        startX = e.clientX - translateX;
+        startY = e.clientY - translateY;
+        ballWrapper.style.cursor = 'grabbing';
+        ballWrapper.style.position = 'relative';
+        ballWrapper.style.zIndex = '100';
+        e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => {
+        if(!isDragging || !gameActive) return;
+        translateX = e.clientX - startX;
+        translateY = e.clientY - startY;
+        ballWrapper.style.transform = `translate(${translateX}px, ${translateY}px)`;
+    });
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+        ballWrapper.style.cursor = 'grab';
+        setTimeout(() => { ballWrapper.style.transform = ''; }, 80);
+    });
+    ballWrapper.ondragstart = () => false;
+    
+    checkBtn.addEventListener('click', checkAnswerAndKnock);
+    playAgainBtn.addEventListener('click', resetGame);
+    
+    renderPins();
+    updateTaskDisplay();
+</script>
+</body>
+</html>
